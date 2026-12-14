@@ -14,25 +14,26 @@
    let data;
    if(display&&length&&response.body&&length<40000000){
      progress.hidden=false; progress.max=length; progress.value=0;
-     const reader=response.body.getReader();data=new Uint8Array(length);
+     const reader=response.body.getReader(),chunks=[];
      let position=0;
      while(true){
        const {done,value}=await reader.read();if(done)break;
-       data.set(value,position);position+=value.length;progress.value=position;
+       chunks.push(value);position+=value.length;progress.value=position;
      }
-     if(position!==length)throw new Error('download');
+     // HTTP content length can include transfer compression. GCM authenticates the actual bytes.
+     data=new Uint8Array(await new Blob(chunks).arrayBuffer());
    } else data=new Uint8Array(await response.arrayBuffer());
    return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:bytes.encode(version+'/'+name)},key,data.subarray(12)));
  }
  const makeURL=(content,type)=>URL.createObjectURL(new Blob([content],{type}));
  async function start(){
    title.textContent='Opening presentation';
-   message.textContent='Checking the shared link…';
+   message.textContent='Checking the shared linkâ€¦';
    const raw=Uint8Array.from(atob(fragment.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0));
    key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
    raw.fill(0);
    const meta=JSON.parse(decode.decode(await unlock('deck')));
-   message.textContent='Loading photographs and type…';
+   message.textContent='Loading photographs and typeâ€¦';
    const assets=await unlock('images',true);
    const media=new Map();
    for(const [name,offset,size,type] of meta.entries){
