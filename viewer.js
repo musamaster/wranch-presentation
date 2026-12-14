@@ -32,9 +32,9 @@
    const raw=Uint8Array.from(atob(fragment.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0));
    key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
    raw.fill(0);
-   const meta=JSON.parse(decode.decode(await unlock('deck3')));
+   const meta=JSON.parse(decode.decode(await unlock('deck4')));
    message.textContent='Loading photographs and typeâ€¦';
-   const assets=await unlock('images3',true);
+   const assets=await unlock('images4',true);
    const media=new Map();
    for(const [name,offset,size,type] of meta.entries){
      media.set(name,makeURL(assets.subarray(offset,offset+size),type));
